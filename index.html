@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: sans-serif;
+            background: #000000;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .card {
+            width: 320px;
+            background: #0f0303;
+            border: 1px solid #6b1a1a;
+            border-radius: 12px;
+            padding: 2rem;
+        }
+
+        .titulo {
+            font-size: 20px;
+            font-weight: bold;
+            color: #fff;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .campo {
+            margin-bottom: 14px;
+        }
+
+        .campo label {
+            display: block;
+            font-size: 13px;
+            color: #fff;
+            margin-bottom: 5px;
+        }
+
+        .campo input {
+            width: 100%;
+            height: 38px;
+            border: 1px solid #6b1a1a;
+            border-radius: 8px;
+            padding: 0 10px;
+            font-size: 14px;
+            background: #2a0808;
+            color: #fff;
+            outline: none;
+        }
+
+        .campo input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .campo input:focus {
+            border-color: #c97a7a;
+        }
+
+        .campo input.err {
+            border-color: #e24b4a;
+        }
+
+        .msg-erro {
+            font-size: 12px;
+            color: #f09595;
+            margin-top: 4px;
+            display: none;
+        }
+
+        .btn-entrar {
+            width: 100%;
+            height: 40px;
+            background: #7a1a1a;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        .btn-entrar:hover {
+            background: #9a2a2a;
+        }
+
+        .separador {
+            text-align: center;
+            margin: 14px 0;
+            font-size: 13px;
+            color: #fff;
+        }
+
+        .btn-secundario {
+            width: 100%;
+            height: 40px;
+            background: none;
+            border: 1px solid #6b1a1a;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .btn-secundario:hover {
+            background: #2a0808;
+        }
+
+        /* TELA DA FOTO */
+        .tela-foto {
+            text-align: center;
+        }
+
+        .tela-foto img {
+            max-width: 360px;
+            width: 100%;
+            border-radius: 12px;
+            border: 1px solid #1a0a0a;
+            display: block;
+            margin: 0 auto 1.2rem auto;
+        }
+
+        .tela-foto .nome-user {
+            color: #f09595;
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .btn-sair {
+            height: 38px;
+            padding: 0 24px;
+            background: none;
+            border: 1px solid #000000;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .btn-sair:hover {
+            background: #2a0808;
+        }
+
+        .oculto {
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- TELA LOGIN -->
+    <div id="tela-login" class="card">
+        <div class="titulo">Entrar</div>
+        <div class="campo">
+            <label>Usuário</label>
+            <input type="text" id="l-user" placeholder="seu usuário" />
+            <div class="msg-erro" id="e-l-user">Preencha o usuário</div>
+        </div>
+        <div class="campo">
+            <label>Senha</label>
+            <input type="password" id="l-senha" placeholder="••••••••" />
+            <div class="msg-erro" id="e-l-senha">Preencha a senha</div>
+        </div>
+        <div class="msg-erro" id="e-l-geral" style="text-align:center; margin-bottom:8px">
+            Usuário ou senha incorretos
+        </div>
+        <button class="btn-entrar" onclick="entrar()">Entrar</button>
+        <div class="separador">ou</div>
+        <button class="btn-secundario" onclick="ir('tela-cadastro')">Criar conta</button>
+    </div>
+
+    <!-- TELA CADASTRO -->
+    <div id="tela-cadastro" class="card oculto">
+        <div class="titulo">Criar conta</div>
+        <div class="campo">
+            <label>Usuário</label>
+            <input type="text" id="c-user" placeholder="escolha um usuário" />
+            <div class="msg-erro" id="e-c-user">Preencha o usuário</div>
+        </div>
+        <div class="campo">
+            <label>Senha</label>
+            <input type="password" id="c-senha" placeholder="••••••••" />
+            <div class="msg-erro" id="e-c-senha">Mínimo 4 caracteres</div>
+        </div>
+        <button class="btn-entrar" onclick="criar()">Criar conta</button>
+        <div class="separador">ou</div>
+        <button class="btn-secundario" onclick="ir('tela-login')">Já tenho conta</button>
+    </div>
+
+    <!-- TELA FOTO -->
+    <div id="tela-foto" class="tela-foto oculto">
+        <div class="nome-user" id="nome-user"></div>
+        <img src="assets/mamaco.webp" alt="foto" />
+        <button class="btn-sair" onclick="sair()">Sair</button>
+    </div>
+
+    <script>
+        var usuarios = [{ u: 'admin', s: '1234' }];
+
+        function ir(id) {
+            document.getElementById('tela-login').classList.add('oculto');
+            document.getElementById('tela-cadastro').classList.add('oculto');
+            document.getElementById('tela-foto').classList.add('oculto');
+            document.getElementById(id).classList.remove('oculto');
+        }
+
+        function abrirFoto(u) {
+            document.getElementById('nome-user').textContent = 'TOMAR NO SEU CU ' + u + '!';
+            ir('tela-foto');
+        }
+
+        function entrar() {
+            var u = document.getElementById('l-user').value.trim();
+            var s = document.getElementById('l-senha').value;
+            var ok = true;
+
+            if (!u) {
+                document.getElementById('e-l-user').style.display = 'block';
+                document.getElementById('l-user').classList.add('err');
+                ok = false;
+            } else {
+                document.getElementById('e-l-user').style.display = 'none';
+                document.getElementById('l-user').classList.remove('err');
+            }
+
+            if (!s) {
+                document.getElementById('e-l-senha').style.display = 'block';
+                document.getElementById('l-senha').classList.add('err');
+                ok = false;
+            } else {
+                document.getElementById('e-l-senha').style.display = 'none';
+                document.getElementById('l-senha').classList.remove('err');
+            }
+
+            if (!ok) return;
+
+            var found = false;
+            for (var i = 0; i < usuarios.length; i++) {
+                if (usuarios[i].u === u && usuarios[i].s === s) {
+                    found = true;
+                    break;
+                }
+            }
+
+            if (!found) {
+                document.getElementById('e-l-geral').style.display = 'block';
+                return;
+            }
+
+            document.getElementById('e-l-geral').style.display = 'none';
+            abrirFoto(u);
+        }
+
+        function criar() {
+            var u = document.getElementById('c-user').value.trim();
+            var s = document.getElementById('c-senha').value;
+            var ok = true;
+
+            if (!u) {
+                document.getElementById('e-c-user').style.display = 'block';
+                document.getElementById('c-user').classList.add('err');
+                ok = false;
+            } else {
+                document.getElementById('e-c-user').style.display = 'none';
+                document.getElementById('c-user').classList.remove('err');
+            }
+
+            if (s.length < 4) {
+                document.getElementById('e-c-senha').style.display = 'block';
+                document.getElementById('c-senha').classList.add('err');
+                ok = false;
+            } else {
+                document.getElementById('e-c-senha').style.display = 'none';
+                document.getElementById('c-senha').classList.remove('err');
+            }
+
+            if (!ok) return;
+
+            for (var i = 0; i < usuarios.length; i++) {
+                if (usuarios[i].u === u) {
+                    document.getElementById('e-c-user').textContent = 'Usuário já existe';
+                    document.getElementById('e-c-user').style.display = 'block';
+                    document.getElementById('c-user').classList.add('err');
+                    return;
+                }
+            }
+
+            usuarios.push({ u: u, s: s });
+            abrirFoto(u);
+        }
+
+        function sair() {
+            document.getElementById('l-user').value = '';
+            document.getElementById('l-senha').value = '';
+            document.getElementById('e-l-geral').style.display = 'none';
+            ir('tela-login');
+        }
+    </script>
+
+</body>
+
+</html>
